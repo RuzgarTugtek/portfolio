@@ -132,14 +132,14 @@ export const RestaurantDemo: React.FC<RestaurantDemoProps> = ({ lang }) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-4 text-xs text-stone-300">
-          <a href="#aurelia-menu" className="hover:text-amber-300">
+          <a href="#aurelia-menu" onClick={event => { event.preventDefault(); document.getElementById('aurelia-menu')?.scrollIntoView({ block: 'start' }); }} className="hover:text-amber-300">
             {lang === 'tr' ? 'Tadım Menüsü' : 'Tasting Menu'}
           </a>
-          <a href="#aurelia-gallery" className="hover:text-amber-300">
+          <a href="#aurelia-gallery" onClick={event => { event.preventDefault(); document.getElementById('aurelia-gallery')?.scrollIntoView({ block: 'start' }); }} className="hover:text-amber-300">
             {lang === 'tr' ? 'Atmosfer' : 'Atmosphere'}
           </a>
           <a
-            href="#aurelia-booking"
+            href="#aurelia-booking" onClick={event => { event.preventDefault(); document.getElementById('aurelia-booking')?.scrollIntoView({ block: 'start' }); }}
             className="rounded-full bg-amber-500 px-4 py-1.5 font-semibold text-stone-950 transition hover:bg-amber-400"
           >
             {lang === 'tr' ? 'Masa Ayırt (Demo)' : 'Reserve Table (Demo)'}
@@ -148,13 +148,13 @@ export const RestaurantDemo: React.FC<RestaurantDemoProps> = ({ lang }) => {
       </div>
 
       {/* Cinematic Editorial Hero with High-Res Restaurant Photo */}
-      <div className="relative min-h-[380px] overflow-hidden border-b border-stone-800">
+      <div className="restaurant-editorial relative min-h-[520px] overflow-hidden border-b border-stone-800">
         <img
-          src="images/restaurant/hero-dining.jpg"
+          src="images/restaurant/interior.webp"
           alt="Aurelia & Oak Fine Dining Atmosphere"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-60"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-90"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0D0B0A] via-[#0D0B0A]/85 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0D0B0A] via-[#0D0B0A]/50 to-transparent" />
 
         <div className="relative mx-auto max-w-6xl px-6 py-16 sm:py-20">
           <span className="inline-block rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 font-mono text-[11px] tracking-widest text-amber-300">
@@ -164,13 +164,13 @@ export const RestaurantDemo: React.FC<RestaurantDemoProps> = ({ lang }) => {
           </span>
           <h2 className="mt-4 max-w-2xl font-serif text-3xl font-bold leading-tight text-white sm:text-5xl">
             {lang === 'tr'
-              ? 'Ateşin, Toprağın ve Modern Sunumun Buluştuğu Sofra.'
-              : 'Where Open Fire, Local Terroir, and Modern Plating Meet.'}
+              ? 'Mevsimin sofrası.'
+              : 'A table for the season.'}
           </h2>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-stone-300">
             {lang === 'tr'
-              ? 'Bu sayfa; restoran, butik otel, kafe ve klinik işletmeleri için geliştirdiğim yüksek dönüşümlü kurumsal web ve rezervasyon arayüzü mimarisini sergiler.'
-              : 'This showcase demonstrates the high-conversion web and booking interface architecture I build for restaurants, boutique hotels, cafes, and clinics.'}
+              ? 'Odun ateşi, mevsiminde ürünler ve paylaşmalık tabaklar. Menüyü inceleyin veya örnek rezervasyon akışını deneyin.'
+              : 'Wood fire, seasonal ingredients and plates for sharing. Explore the menu or try the sample booking flow.'}
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-6 text-xs text-stone-300">
@@ -482,11 +482,12 @@ export const RestaurantDemo: React.FC<RestaurantDemoProps> = ({ lang }) => {
               )}
 
               <div>
-                <label className="block text-xs text-stone-400">
+                <label htmlFor="aurelia-guest-name" className="block text-xs text-stone-400">
                   {lang === 'tr' ? 'Ad Soyad *' : 'Full Name *'}
                 </label>
                 <input
                   type="text"
+                  id="aurelia-guest-name"
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
                   placeholder={lang === 'tr' ? 'Örn: Deniz Korkmaz' : 'e.g. Alex Morgan'}
@@ -496,25 +497,27 @@ export const RestaurantDemo: React.FC<RestaurantDemoProps> = ({ lang }) => {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="flex items-center gap-1 text-xs text-stone-400">
+                  <label htmlFor="aurelia-date" className="flex items-center gap-1 text-xs text-stone-400">
                     <Calendar className="h-3.5 w-3.5 text-amber-400" />
                     {lang === 'tr' ? 'Tarih' : 'Date'}
                   </label>
                   <input
                     type="date"
-                    value={date}
+                    id="aurelia-date"
+                  value={date}
                     onChange={(e) => setDate(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-stone-700 bg-stone-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-1 text-xs text-stone-400">
+                  <label htmlFor="aurelia-time" className="flex items-center gap-1 text-xs text-stone-400">
                     <Clock className="h-3.5 w-3.5 text-amber-400" />
                     {lang === 'tr' ? 'Saat' : 'Time'}
                   </label>
                   <select
-                    value={time}
+                    id="aurelia-time"
+                  value={time}
                     onChange={(e) => setTime(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-stone-700 bg-stone-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
                   >
@@ -527,12 +530,13 @@ export const RestaurantDemo: React.FC<RestaurantDemoProps> = ({ lang }) => {
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-1 text-xs text-stone-400">
+                  <label htmlFor="aurelia-guests" className="flex items-center gap-1 text-xs text-stone-400">
                     <Users className="h-3.5 w-3.5 text-amber-400" />
                     {lang === 'tr' ? 'Kişi' : 'Guests'}
                   </label>
                   <select
-                    value={guests}
+                    id="aurelia-guests"
+                  value={guests}
                     onChange={(e) => setGuests(Number(e.target.value))}
                     className="mt-1 w-full rounded-xl border border-stone-700 bg-stone-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
                   >
@@ -574,11 +578,12 @@ export const RestaurantDemo: React.FC<RestaurantDemoProps> = ({ lang }) => {
               </div>
 
               <div>
-                <label className="block text-xs text-stone-400">
+                <label htmlFor="aurelia-note" className="block text-xs text-stone-400">
                   {lang === 'tr' ? 'Not / Alerji Bilgisi' : 'Dietary Note'}
                 </label>
                 <input
                   type="text"
+                  id="aurelia-note"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder={lang === 'tr' ? 'İsteğe bağlı not...' : 'Optional note...'}

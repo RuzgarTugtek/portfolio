@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { AutomationTask, ExecutionLog, Lang } from '../types/portfolio';
 import { INITIAL_SAMPLE_CSV, INITIAL_TASKS } from '../data/demosData';
+import { AutomationInventory } from './AutomationInventory';
+import './automation.css';
 import {
   deduplicateRows,
   extractUniqueDomains,
@@ -34,7 +36,9 @@ const TASKS_KEY = 'ruzgar_demo_auto_tasks_v1';
 const LOGS_KEY = 'ruzgar_demo_auto_logs_v1';
 
 export const AutomationDemo: React.FC<AutomationDemoProps> = ({ lang }) => {
-  const [activeTab, setActiveTab] = useState<'csv' | 'domains' | 'tasks' | 'shopify' | 'api'>('csv');
+  const [activeTab, setActiveTab] = useState<'inventory' | 'csv' | 'domains' | 'tasks' | 'shopify' | 'api'>('inventory');
+
+  const [inventoryRevision, setInventoryRevision] = useState(0);
 
   // Tasks & Logs
   const [tasks, setTasks] = useState<AutomationTask[]>(INITIAL_TASKS);
@@ -98,22 +102,20 @@ www.lojistik.com.tr/teklif`
     }
   }, []);
 
+  useEffect(() => {
+    try { localStorage.setItem(LOGS_KEY, JSON.stringify(logs)); } catch { /* Storage may be disabled. */ }
+  }, [logs]);
+
   const appendLog = (taskName: string, status: ExecutionLog['status'], summary: string, durationMs = 28) => {
     const entry: ExecutionLog = {
-      id: `log-${Date.now()}`,
+      id: crypto.randomUUID(),
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       taskName,
       status,
       durationMs,
       summary,
     };
-    const next = [entry, ...logs].slice(0, 25);
-    setLogs(next);
-    try {
-      localStorage.setItem(LOGS_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
-    }
+    setLogs(previous => [entry, ...previous].slice(0, 25));
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -124,7 +126,9 @@ www.lojistik.com.tr/teklif`
       const text = String(reader.result || '');
       const parsed = parseCsvText(text);
       if (parsed.headers.length === 0) {
-        setCsvStatusMsg(lang === 'tr' ? 'Geçerli CSV başlığı bulunamadı.' : 'No valid CSV headers found.');
+        const message = lang === 'tr' ? 'Geçerli CSV başlığı bulunamadı.' : 'No valid CSV headers found.';
+        setCsvStatusMsg(message);
+        appendLog(`CSV Import: ${file.name}`, 'ERROR', message);
         return;
       }
       setCsvHeaders(parsed.headers);
@@ -138,6 +142,11 @@ www.lojistik.com.tr/teklif`
           : `Loaded "${file.name}" (${parsed.rows.length} rows, ${parsed.headers.length} columns).`;
       setCsvStatusMsg(msg);
       appendLog(`CSV Import: ${file.name}`, 'SUCCESS', msg, 35);
+    };
+    reader.onerror = () => {
+      const message = lang === 'tr' ? 'Dosya okunamadı.' : 'The file could not be read.';
+      setCsvStatusMsg(message);
+      appendLog(`CSV Import: ${file.name}`, 'ERROR', message);
     };
     reader.readAsText(file, 'utf-8');
   };
@@ -250,8 +259,9 @@ www.lojistik.com.tr/teklif`
     setCsvRows(parsed.rows);
     setFilterVal('');
     setTasks(INITIAL_TASKS);
-    localStorage.removeItem(TASKS_KEY);
-    localStorage.removeItem(LOGS_KEY);
+    setLogs([]);
+    setInventoryRevision(value => value + 1);
+    try { localStorage.removeItem(TASKS_KEY); } catch { /* Storage may be disabled. */ }
     setCsvStatusMsg(
       lang === 'tr' ? 'Demo verileri başlangıç durumuna sıfırlandı.' : 'Demo data reset to defaults.'
     );
@@ -280,18 +290,18 @@ www.lojistik.com.tr/teklif`
   const maxCityCount = Math.max(1, ...Object.values(cityCounts));
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0A101D] text-slate-100 shadow-2xl">
+    <div className="ops-shell">
       {/* Studio Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 bg-[#0D1526] px-6 py-4">
         <div>
-          <div className="flex items-center gap-2 font-mono text-sm font-bold text-white">
-            <Workflow className="h-4 w-4 text-blue-400" />
-            FLOWFORGE OPS STUDIO
+          <div className="flex items-center gap-2 text-xl font-semibold tracking-tight text-white">
+            <Workflow className="h-5 w-5 text-emerald-300" />
+            FlowForge
           </div>
           <p className="text-xs text-slate-400">
             {lang === 'tr'
-              ? 'Gerçek CSV İşleme, Domain Ayıklama ve İş Akışı Simülasyonu'
-              : 'Real CSV Processing, Domain Extraction & Workflow Simulation'}
+              ? 'Operasyon çalışma alanı · CSV işlemleri tarayıcıda çalışır'
+              : 'Operations workspace · CSV processing runs in your browser'}
           </p>
         </div>
 
@@ -339,20 +349,22 @@ www.lojistik.com.tr/teklif`
       <div className="flex flex-wrap gap-2 border-b border-slate-800 bg-[#0B1221] px-6 py-3">
         {(
           [
-            ['csv', FileSpreadsheet, lang === 'tr' ? '1. CSV Temizleme & Filtre' : '1. CSV Dedupe & Filter'],
-            ['domains', Globe, lang === 'tr' ? '2. Domain Ayıklayıcı' : '2. Domain Extractor'],
-            ['tasks', Workflow, lang === 'tr' ? '3. Görev & Log Yönetimi' : '3. Tasks & Logs'],
-            ['shopify', AlertTriangle, lang === 'tr' ? '4. Shopify → SMS Akışı (Simülasyon)' : '4. Shopify → SMS (Simulation)'],
-            ['api', Settings, lang === 'tr' ? '5. Entegrasyon Ayarları' : '5. Integration Config'],
+            ['inventory', Workflow, lang === 'tr' ? 'Stok ve fiyat' : 'Inventory & pricing'],
+            ['csv', FileSpreadsheet, lang === 'tr' ? 'CSV işlemleri' : 'CSV workbench'],
+            ['domains', Globe, lang === 'tr' ? 'Domain ayıklama' : 'Domain extraction'],
+            ['tasks', Workflow, lang === 'tr' ? 'Görev ve geçmiş' : 'Tasks & history'],
+            ['shopify', AlertTriangle, lang === 'tr' ? 'Shopify → SMS (demo)' : 'Shopify → SMS (demo)'],
+            ['api', Settings, lang === 'tr' ? 'Entegrasyon ayarları (demo)' : 'Integration settings (demo)'],
           ] as const
         ).map(([key, Icon, label]) => (
           <button
             key={key}
             type="button"
             onClick={() => setActiveTab(key)}
+            aria-pressed={activeTab === key}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
               activeTab === key
-                ? 'bg-blue-600 text-white'
+                ? 'bg-emerald-300 text-slate-950'
                 : 'border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-600'
             }`}
           >
@@ -360,6 +372,10 @@ www.lojistik.com.tr/teklif`
             {label}
           </button>
         ))}
+      </div>
+
+      <div hidden={activeTab !== 'inventory'}>
+        <AutomationInventory key={inventoryRevision} lang={lang} log={appendLog} />
       </div>
 
       {/* TAB 1: REAL CSV UPLOAD, DEDUPE, RULE FILTER, INLINE EDIT & DOWNLOAD */}
@@ -679,12 +695,13 @@ www.lojistik.com.tr/teklif`
                   key={lg.id}
                   className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-[#0B1222] px-3 py-2"
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-slate-500">[{lg.timestamp}]</span>
-                    <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
-                      {lg.status}
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <span className="text-slate-400">[{lg.timestamp}]</span>
+                    <span className={`rounded px-1.5 py-0.5 text-[10px] ${lg.status === 'ERROR' ? 'bg-rose-500/15 text-rose-200' : lg.status === 'WARNING' ? 'bg-amber-500/15 text-amber-200' : 'bg-emerald-500/15 text-emerald-200'}`}>
+                      {lang === 'tr' ? { SUCCESS: 'Başarılı', WARNING: 'Uyarı', ERROR: 'Başarısız' }[lg.status] : lg.status}
                     </span>
-                    <span className="text-slate-200">{lg.summary}</span>
+                    <strong className="break-all text-slate-100">{lg.taskName}</strong>
+                    <span className="min-w-0 break-words text-slate-300">{lg.summary}</span>
                   </div>
                   <span className="text-[11px] text-slate-400">{lg.durationMs} ms</span>
                 </div>

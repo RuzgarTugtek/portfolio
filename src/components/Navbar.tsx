@@ -38,7 +38,7 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, setLang, currentRoute, nav
         </button>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           {currentRoute === 'home' ? (
             <>
               <button
@@ -90,7 +90,7 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, setLang, currentRoute, nav
         </nav>
 
         {/* Right Actions */}
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <a
             href="https://www.r10.net/profil/ruzgar_ceng"
             target="_blank"
@@ -123,7 +123,7 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, setLang, currentRoute, nav
         </div>
 
         {/* Mobile Controls */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <button
             type="button"
             onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')}
@@ -144,7 +144,7 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, setLang, currentRoute, nav
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-slate-800 bg-[#080F1E] px-4 py-4 md:hidden">
+        <div className="border-t border-slate-800 bg-[#080F1E] px-4 py-4 lg:hidden">
           <div className="flex flex-col space-y-2.5">
             {currentRoute === 'home' ? (
               <>
