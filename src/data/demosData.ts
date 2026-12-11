@@ -126,7 +126,7 @@ export const RESTAURANT_MENU: MenuDish[] = [
     dietary: ['gf', 'signature'],
     price: 1180,
     prepTime: '24 dk',
-    image: 'images/restaurant/steak.jpg',
+    image: 'images/restaurant/steak-photo.webp',
     name: { tr: '28 Gün Dinlendirilmiş Dana Bonfile & Kemik İliği Jus', en: '28-Day Dry-Aged Beef Tenderloin & Marrow Jus' },
     shortDesc: {
       tr: 'Döküm tavada mühürlenmiş yerli dana bonfile, trüflü kereviz püresi ve 18 saat çektirilmiş jus sos.',

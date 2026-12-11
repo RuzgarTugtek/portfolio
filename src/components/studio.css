@@ -53,3 +53,14 @@
 .appointment-date{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .appointment-phone li{padding:.75rem 0;border-bottom:1px solid #bcc7bc}
 .appointment-cover{background:#a6b8a4}
+.studio-shop-feature{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;background:#d9ccba;color:#241e18;margin-top:2rem}
+.studio-shop-feature img{width:100%;height:clamp(18rem,32vw,32rem);object-fit:cover}
+.studio-shop-feature>div{padding:clamp(1rem,4vw,3.5rem)}
+.studio-shop-feature h3{font:clamp(3rem,6vw,6rem)/.95 'Instrument Serif',Georgia,serif;margin:1rem 0}
+.studio-shop-feature span{display:inline-flex;gap:.5rem;margin-top:1rem;font-weight:700}
+.studio-proof dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;margin-top:2rem}
+.studio-proof dl div{border-top:1px solid #a59a8b;padding-top:1rem}
+.studio-proof dt{font-weight:700;margin-bottom:.4rem}
+.restaurant-editorial h2{font:clamp(3.75rem,8vw,7rem)/.9 'Instrument Serif',Georgia,serif}
+[id^="aurelia-"]{scroll-margin-top:5rem}
+@media(max-width:700px){.studio-shop-feature,.studio-proof dl{grid-template-columns:1fr}.studio-shop-feature img{height:19rem}.restaurant-editorial{min-height:440px}}

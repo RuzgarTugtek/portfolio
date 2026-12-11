@@ -110,18 +110,18 @@ Please let me know your availability.`;
         <div className="studio-shell studio-hero-layout">
           <div>
             <p className="studio-kicker">RUZGAR DEV STUDIO</p>
-            <h1>{lang === 'tr' ? 'İşinizi ileri taşıyan' : 'Software that moves'} <em>{lang === 'tr' ? 'yazılımlar.' : 'you forward.'}</em></h1>
+            <h1>{lang === 'tr' ? 'Satışı kolaylaştıran' : 'Web and automation'} <em>{lang === 'tr' ? 'web ve otomasyon.' : 'that make selling easier.'}</em></h1>
             <p className="studio-intro">{lang === 'tr'
-              ? 'İşletmeler için web siteleri, e-ticaret ve otomasyon geliştiriyoruz. Üç kişilik teknik ekibimiz projenizi tasarımdan teslim öncesi testlere kadar birlikte üstlenir.'
-              : 'We build websites, online shops and automations for businesses. Our three-person engineering team works together from design through pre-delivery testing.'}</p>
+              ? 'Müşteriniz telefondan sepeti tamamlasın, menünüzü bulsun veya randevu alsın. Üç kişilik ekibimizle önce bu akışı konuşur, kapsamı ve başlangıç fiyatını netleştiririz.'
+              : 'Help customers check out, find your menu or book from their phone. Our three-person team agrees on the core workflow, scope and starting price with you first.'}</p>
             <div className="studio-actions">
               <button onClick={() => navigate('home', 'quote')}>{lang === 'tr' ? 'Proje talebi oluştur' : 'Create a project brief'} <ArrowUpRight size={18} /></button>
               <a href="https://www.r10.net/profil/ruzgar_ceng" target="_blank" rel="noreferrer">{lang === 'tr' ? 'R10 üzerinden ulaşın' : 'Contact us on R10'} <ArrowUpRight size={16} /></a>
             </div>
           </div>
           <a className="studio-feature" href="#/demos/restaurant">
-            <img src={'images/restaurant/hero-dining.jpg'} alt={lang === 'tr' ? 'Loş ışıklı restoran salonu' : 'A warmly lit dining room'} fetchPriority="high" />
-            <span>Terra &amp; Ember <ArrowUpRight size={22} /></span>
+            <img src={'images/restaurant/interior.webp'} alt={lang === 'tr' ? 'Loş ışıklı restoran salonu' : 'A warmly lit dining room'} fetchPriority="high" />
+            <span>Aurelia &amp; Oak <ArrowUpRight size={22} /></span>
           </a>
         </div>
       </section>
@@ -130,11 +130,18 @@ Please let me know your availability.`;
           <p className="studio-kicker">{lang === 'tr' ? 'İnteraktif portföy demoları' : 'Interactive portfolio demos'}</p>
           <h2>{lang === 'tr' ? 'İşi çalışırken görün.' : 'See the work in action.'}</h2>
           <p className="studio-intro">{lang === 'tr' ? 'Kurgusal markalar için hazırlanmış, tarayıcıda deneyebileceğiniz örnekler.' : 'Hands-on browser demos built for fictional brands.'}</p>
+          <a className="studio-shop-feature" href="#/demos/shop">
+            <img src="images/atelier/coat.webp" loading="lazy" alt={lang === 'tr' ? 'Atelier Vey koleksiyon çekimi' : 'Atelier Vey collection editorial'} />
+            <div><p className="studio-kicker">{lang === 'tr' ? 'E-ticaret demosu' : 'Online store demo'}</p>
+              <h3>Atelier Vey</h3>
+              <p>{lang === 'tr' ? 'Ürünü bulun, bedeni seçin ve demo siparişi tamamlayın.' : 'Find a product, choose a size and complete a demo order.'}</p>
+              <span>{lang === 'tr' ? 'Mağazayı deneyin' : 'Try the store'} <ArrowUpRight size={18} /></span></div>
+          </a>
           <div className="studio-projects">
             {demoList.map((spec, index) => (
               <a href={spec.hashPath} key={spec.id} className="studio-project">
                 <div className={'studio-project-visual studio-project-' + spec.id} aria-hidden="true">
-                  {index === 0 ? <img loading="lazy" src={'images/restaurant/steak.jpg'} alt="" /> :
+                  {index === 0 ? <img loading="lazy" src={'images/restaurant/steak-photo.webp'} alt="" /> :
                     index === 1 ? <div className="studio-preview"><span>FLOWPILOT</span><strong>{lang === 'tr' ? 'İşlem özeti' : 'Processing overview'}</strong><div className="studio-bars">{[36, 51, 42, 73, 62, 90, 76].map((value, i) => <i key={i} style={{ height: value + '%' }} />)}</div><small>CSV → CSV</small></div> :
                     <div className="studio-video-preview"><span>KINETIC<br />FRAME</span><Play size={26} /></div>}
                 </div>
@@ -165,39 +172,20 @@ Please let me know your availability.`;
       </section>
 
       {/* TECH STACK */}
-      <section id="stack" className="border-b border-slate-800/80 bg-[#080E1B] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="font-mono text-xs font-semibold tracking-widest text-blue-400">
-            {t.stack.tag}
-          </span>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-4xl">
-            {t.stack.title}
-          </h2>
-
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {t.stack.groups.map((grp) => (
-              <div
-                key={grp.name}
-                className="rounded-2xl border border-slate-800 bg-[#0B1222] p-5"
-              >
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-blue-400">
-                  {grp.name}
-                </h3>
-                <ul className="mt-4 space-y-2.5">
-                  {grp.items.map((tech) => (
-                    <li key={tech} className="flex items-center gap-2 text-sm text-slate-200">
-                      <Layers className="h-3.5 w-3.5 text-slate-500" />
-                      <span>{tech}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+      <section id="stack" className="studio-faq studio-proof">
+        <div className="studio-shell">
+          <h2>{lang === 'tr' ? 'Teslim alacağınız işi baştan bilin.' : 'Know what you’ll receive.'}</h2>
+          <dl>{(lang === 'tr' ? [
+            ['Teklifte net kapsam', 'Önce hedefi, teslimleri ve dış hizmet giderlerini yazılı olarak belirleriz.'],
+            ['Ara teslimde çalışan akış', 'Müşterinizin kullanacağı temel adımları teslimden önce demoda deneyebilirsiniz.'],
+            ['Üç kişilik ekip, ortak kontrol', 'Yayın öncesi kodu ekip içinde inceler, üzerinde anlaştığımız akışları test ederiz.']
+          ] : [
+            ['A written scope', 'We agree on the goal, deliverables and third-party costs before starting.'],
+            ['A working preview', 'Try the customer workflows before the final handoff.'],
+            ['Three engineers, shared review', 'We review the code and test the agreed workflows before release.']
+          ]).map(([title, body]) => <div key={title}><dt>{title}</dt><dd>{body}</dd></div>)}</dl>
         </div>
       </section>
-
-      {/* WORK PROCESS */}
       <section id="process" className="border-b border-slate-800/80 bg-[#060B16] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <span className="font-mono text-xs font-semibold tracking-widest text-blue-400">
