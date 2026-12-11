@@ -482,11 +482,12 @@ export const RestaurantDemo: React.FC<RestaurantDemoProps> = ({ lang }) => {
               )}
 
               <div>
-                <label className="block text-xs text-stone-400">
+                <label htmlFor="aurelia-guest-name" className="block text-xs text-stone-400">
                   {lang === 'tr' ? 'Ad Soyad *' : 'Full Name *'}
                 </label>
                 <input
                   type="text"
+                  id="aurelia-guest-name"
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
                   placeholder={lang === 'tr' ? 'Örn: Deniz Korkmaz' : 'e.g. Alex Morgan'}
@@ -496,25 +497,27 @@ export const RestaurantDemo: React.FC<RestaurantDemoProps> = ({ lang }) => {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="flex items-center gap-1 text-xs text-stone-400">
+                  <label htmlFor="aurelia-date" className="flex items-center gap-1 text-xs text-stone-400">
                     <Calendar className="h-3.5 w-3.5 text-amber-400" />
                     {lang === 'tr' ? 'Tarih' : 'Date'}
                   </label>
                   <input
                     type="date"
-                    value={date}
+                    id="aurelia-date"
+                  value={date}
                     onChange={(e) => setDate(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-stone-700 bg-stone-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-1 text-xs text-stone-400">
+                  <label htmlFor="aurelia-time" className="flex items-center gap-1 text-xs text-stone-400">
                     <Clock className="h-3.5 w-3.5 text-amber-400" />
                     {lang === 'tr' ? 'Saat' : 'Time'}
                   </label>
                   <select
-                    value={time}
+                    id="aurelia-time"
+                  value={time}
                     onChange={(e) => setTime(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-stone-700 bg-stone-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
                   >
@@ -527,12 +530,13 @@ export const RestaurantDemo: React.FC<RestaurantDemoProps> = ({ lang }) => {
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-1 text-xs text-stone-400">
+                  <label htmlFor="aurelia-guests" className="flex items-center gap-1 text-xs text-stone-400">
                     <Users className="h-3.5 w-3.5 text-amber-400" />
                     {lang === 'tr' ? 'Kişi' : 'Guests'}
                   </label>
                   <select
-                    value={guests}
+                    id="aurelia-guests"
+                  value={guests}
                     onChange={(e) => setGuests(Number(e.target.value))}
                     className="mt-1 w-full rounded-xl border border-stone-700 bg-stone-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
                   >
@@ -574,11 +578,12 @@ export const RestaurantDemo: React.FC<RestaurantDemoProps> = ({ lang }) => {
               </div>
 
               <div>
-                <label className="block text-xs text-stone-400">
+                <label htmlFor="aurelia-note" className="block text-xs text-stone-400">
                   {lang === 'tr' ? 'Not / Alerji Bilgisi' : 'Dietary Note'}
                 </label>
                 <input
                   type="text"
+                  id="aurelia-note"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder={lang === 'tr' ? 'İsteğe bağlı not...' : 'Optional note...'}

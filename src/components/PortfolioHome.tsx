@@ -26,6 +26,15 @@ const serviceOffers = [
               ['Özel yazılım ve API entegrasyonu', 'Custom software and API integration', ''],
             ];
 
+const projectShowcase = [
+  { id:'restaurant', title:'Aurelia & Oak', service:0, fallback:'images/restaurant/interior.webp', value:['Misafirler menüyü görür, diyet filtrelerini kullanır ve masa talebi oluşturur.', 'Guests can browse the menu, filter dishes and build a table request.'] },
+  { id:'shop', title:'Atelier Vey', service:1, fallback:'images/atelier/coat.webp', value:['Müşteri ürün seçip sipariş akışını dener. Mağaza ekibi stok, fiyat ve kampanyayı yönetir.', 'Customers can try checkout while the store team manages stock, prices and promotions.'] },
+  { id:'automation', title:'FlowPilot', service:2, fallback:'', value:['İki ürün listesini karşılaştırın, farkları görün ve temiz veriyi dışa aktarın.', 'Compare two product lists, inspect changes and export cleaned data.'] },
+  { id:'video', title:'Kinetic Frame', service:6, fallback:'', value:['Ürün reklamı, Shorts ve kurumsal tanıtımı oynatın. Sahneleri değiştirip videoyu dışa aktarın.', 'Play a product ad, Shorts clip or company film, then edit scenes and export.'] },
+  { id:'appointments', title:'Takvim Studio', service:5, fallback:'', value:['Çakışan saatleri önleyin, müşteri ve randevuları tek ekranda düzenleyin.', 'Avoid overlapping slots and manage appointments and customers in one place.'] },
+  { id:'company', title:'Saha Tesis', service:0, fallback:'images/company/campus.webp', value:['Hizmet kapsamını anlatın ve doğru bilgileri içeren teklif talepleri hazırlayın.', 'Explain your service scope and collect better-qualified quote requests.'] },
+] as const;
+
 interface PortfolioHomeProps {
   lang: Lang;
   navigate: (route: RouteView, sectionId?: string) => void;
@@ -120,7 +129,7 @@ Please let me know your availability.`;
             </div>
           </div>
           <a className="studio-feature" href="#/demos/restaurant">
-            <img src={'images/restaurant/interior.webp'} alt={lang === 'tr' ? 'Loş ışıklı restoran salonu' : 'A warmly lit dining room'} fetchPriority="high" />
+            <img src={'images/restaurant/interior.webp'} alt={lang === 'tr' ? 'Loş ışıklı restoran salonu' : 'A warmly lit dining room'} />
             <span>Aurelia &amp; Oak <ArrowUpRight size={22} /></span>
           </a>
         </div>
@@ -130,28 +139,37 @@ Please let me know your availability.`;
           <p className="studio-kicker">{lang === 'tr' ? 'İnteraktif portföy demoları' : 'Interactive portfolio demos'}</p>
           <h2>{lang === 'tr' ? 'İşi çalışırken görün.' : 'See the work in action.'}</h2>
           <p className="studio-intro">{lang === 'tr' ? 'Kurgusal markalar için hazırlanmış, tarayıcıda deneyebileceğiniz örnekler.' : 'Hands-on browser demos built for fictional brands.'}</p>
-          <a className="studio-shop-feature" href="#/demos/shop">
-            <img src="images/atelier/coat.webp" loading="lazy" alt={lang === 'tr' ? 'Atelier Vey koleksiyon çekimi' : 'Atelier Vey collection editorial'} />
-            <div><p className="studio-kicker">{lang === 'tr' ? 'E-ticaret demosu' : 'Online store demo'}</p>
-              <h3>Atelier Vey</h3>
-              <p>{lang === 'tr' ? 'Ürünü bulun, bedeni seçin ve demo siparişi tamamlayın.' : 'Find a product, choose a size and complete a demo order.'}</p>
-              <span>{lang === 'tr' ? 'Mağazayı deneyin' : 'Try the store'} <ArrowUpRight size={18} /></span></div>
-          </a>
-          <div className="studio-projects">
-            {demoList.map((spec, index) => (
-              <a href={spec.hashPath} key={spec.id} className="studio-project">
-                <div className={'studio-project-visual studio-project-' + spec.id} aria-hidden="true">
-                  {index === 0 ? <img loading="lazy" src={'images/restaurant/steak-photo.webp'} alt="" /> :
-                    index === 1 ? <div className="studio-preview"><span>FLOWPILOT</span><strong>{lang === 'tr' ? 'İşlem özeti' : 'Processing overview'}</strong><div className="studio-bars">{[36, 51, 42, 73, 62, 90, 76].map((value, i) => <i key={i} style={{ height: value + '%' }} />)}</div><small>CSV → CSV</small></div> :
-                    <div className="studio-video-preview"><span>KINETIC<br />FRAME</span><Play size={26} /></div>}
+          <div className="studio-projects studio-case-grid">
+            {projectShowcase.map((project) => {
+              const [tr, en, price] = serviceOffers[project.service];
+              return <article key={project.id} className="studio-case">
+                <a className={'studio-project-visual studio-project-' + project.id} href={'#/demos/' + project.id} aria-label={project.title}>
+                  <img loading="lazy" src={'images/previews/' + project.id + '.webp'} alt="" onError={event => {
+                    const img = event.currentTarget;
+                    if (project.fallback && !img.dataset.fallback) {
+                      img.dataset.fallback = 'true';
+                      img.src = project.fallback;
+                    } else {
+                      img.hidden = true;
+                    }
+                  }} />
+                  <span aria-hidden="true">{project.title}</span>
+                </a>
+                <div className="studio-case-details">
+                  <h3>{project.title}</h3>
+                  <p>{project.value[lang === 'tr' ? 0 : 1]}</p>
+                  <strong>{price ? (lang === 'tr' ? price + ' TL’den başlayan' : 'From ' + price.replace('.', ',') + ' TRY') : lang === 'tr' ? 'Projeye özel teklif' : 'Custom quote'}</strong>
+                  <div className="studio-case-actions">
+                    <a href={'#/demos/' + project.id}>{lang === 'tr' ? 'Demoyu aç' : 'Open demo'} <ArrowUpRight size={16} /></a>
+                    <button onClick={() => {
+                      setSelectedService(lang === 'tr' ? tr : en);
+                      setNotes(lang === 'tr' ? project.title + ' demosuna benzer bir proje ile ilgileniyorum.' : 'I’m interested in a project like the ' + project.title + ' demo.');
+                      navigate('home', 'quote');
+                    }}>{lang === 'tr' ? 'Benzer proje iste' : 'Request a similar project'}</button>
+                  </div>
                 </div>
-                <div className="studio-project-title"><h3>{spec.title[lang]}</h3><ArrowUpRight size={21} /></div>
-              </a>
-            ))}
-            <a href="#/demos/appointments" className="studio-project">
-              <div className="studio-project-visual appointment-cover"><div className="studio-preview"><span>TAKVİM STUDIO</span><strong>{lang === 'tr' ? 'Randevular' : 'Appointments'}</strong><small>09:30 · 11:00 · 14:00</small></div></div>
-              <div className="studio-project-title"><h3>{lang === 'tr' ? 'Randevu yönetimi prototipi' : 'Appointment management prototype'}</h3><ArrowUpRight size={21} /></div>
-            </a>
+              </article>;
+            })}
           </div>
         </div>
       </section>
