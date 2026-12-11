@@ -27,3 +27,19 @@
 .atelier-product{flex-wrap:wrap}
 .atelier-actions button{padding:.55rem}
 }
+.atelier-nav-actions { display:flex;align-items:center;flex-wrap:wrap;gap:.75rem }
+.atelier-nav-actions button { min-height:40px;text-decoration:underline;text-underline-offset:.25rem }
+.atelier-admin-columns { display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2rem }
+.atelier-admin-columns>* { border-top:1px solid #9a9081;padding-top:1rem;min-width:0 }
+.atelier-admin h3 { margin:.5rem 0 1rem;font-size:1.25rem;font-weight:700 }
+.atelier-admin form,.atelier-admin label { display:grid;gap:.45rem }
+.atelier-admin form { gap:.75rem }
+.atelier-admin form button { justify-self:start;background:#30342a;color:white;padding:.65rem 1rem }
+.atelier-admin li { display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 0;border-bottom:1px solid #d1c6ba }
+.atelier-admin li button { text-decoration:underline;min-height:40px }
+.atelier-admin ul+form { margin-top:1rem }
+.atelier-promo { display:block;margin:.85rem 0 }
+.atelier-sales { display:flex;align-items:end;gap:1rem;margin:1rem 0 }
+.atelier-sales div { display:grid;justify-items:center;gap:.4rem;width:2.75rem }
+.atelier-sales i { background:#555f49;width:100%;display:block }
+@media(max-width:700px) { .atelier-admin-columns { grid-template-columns:1fr } .atelier-nav-actions { gap:.45rem } }
