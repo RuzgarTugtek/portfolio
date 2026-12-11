@@ -7,6 +7,7 @@ import { PortfolioHome } from './components/PortfolioHome';
 import { DemoWrapper } from './components/DemoWrapper';
 import { RestaurantDemo } from './demos/RestaurantDemo';
 import { AutomationDemo } from './demos/AutomationDemo';
+import { AppointmentDemo } from './demos/AppointmentDemo';
 import { VideoStudioDemo } from './demos/VideoStudioDemo';
 
 function parseRouteFromLocation(): RouteView {
@@ -17,6 +18,7 @@ function parseRouteFromLocation(): RouteView {
   if (hash.includes('/demos/restaurant') || search === 'restaurant') return 'demo-restaurant';
   if (hash.includes('/demos/automation') || search === 'automation') return 'demo-automation';
   if (hash.includes('/demos/video') || search === 'video') return 'demo-video';
+  if (hash === '#/demos/appointments' || search === 'appointments') return 'demo-appointments';
   return 'home';
 }
 
@@ -32,6 +34,7 @@ export function App() {
   useEffect(() => {
     const onHashChange = () => {
       setCurrentRoute(parseRouteFromLocation());
+      window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -41,7 +44,7 @@ export function App() {
     setCurrentRoute(route);
 
     if (route === 'home') {
-      if (window.location.hash.startsWith('#/demos/')) {
+      if (window.location.hash.startsWith('#/demos/') || new URLSearchParams(window.location.search).has('demo')) {
         window.history.replaceState(null, '', window.location.pathname);
       }
       if (sectionId) {
@@ -58,7 +61,7 @@ export function App() {
           ? '#/demos/restaurant'
           : route === 'demo-automation'
           ? '#/demos/automation'
-          : '#/demos/video';
+          : route === 'demo-appointments' ? '#/demos/appointments' : '#/demos/video';
       window.location.hash = targetHash;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -104,6 +107,7 @@ export function App() {
           </DemoWrapper>
         )}
 
+        {currentRoute === 'demo-appointments' && <AppointmentDemo lang={lang} />}
         {currentRoute === 'demo-video' && (
           <DemoWrapper
             spec={DEMO_SPECS.video}
