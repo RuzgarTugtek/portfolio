@@ -2,25 +2,29 @@ import React, { useState, useEffect } from 'react';
 import {
   ArrowUpRight,
   Check,
-  Code2,
   Copy,
-  Cpu,
   ExternalLink,
   Github,
   Layers,
   MessageSquare,
-  MonitorSmartphone,
   ShieldCheck,
-  Smartphone,
   Sparkles,
-  Terminal,
-  Workflow,
   Play,
-  Link2,
 } from 'lucide-react';
 import { Lang, RouteView } from '../types/portfolio';
 import { TRANSLATIONS } from '../data/translations';
 import { DEMO_SPECS } from '../data/demosData';
+import './studio.css';
+
+const serviceOffers = [
+              ['Kurumsal web sitesi', 'Business website', '1.500'],
+              ['E-ticaret kurulumu', 'E-commerce setup', '4.500'],
+              ['Python ve otomasyon', 'Python and automation', '750'],
+              ['Web sitesi düzenleme', 'Website updates', '500'],
+              ['Teknik destek', 'Technical support', '400'],
+              ['Mobil uygulama prototipi', 'Mobile app prototype', '3.500'],
+              ['Özel yazılım ve API entegrasyonu', 'Custom software and API integration', ''],
+            ];
 
 interface PortfolioHomeProps {
   lang: Lang;
@@ -36,7 +40,7 @@ export const PortfolioHome: React.FC<PortfolioHomeProps> = ({
   const t = TRANSLATIONS[lang];
 
   const [selectedService, setSelectedService] = useState<string>(
-    preselectedService || t.services.items[0].title
+    preselectedService || serviceOffers[0][lang === 'tr' ? 0 : 1]
   );
   const [selectedBudget, setSelectedBudget] = useState<string>(t.quote.budgets[1]);
   const [selectedTimeline, setSelectedTimeline] = useState<string>(t.quote.timelines[1]);
@@ -98,298 +102,65 @@ Please let me know your availability.`;
     setTimeout(() => setCopiedBrief(false), 2500);
   };
 
-  const serviceIcons = [
-    MonitorSmartphone,
-    Code2,
-    Workflow,
-    Cpu,
-    Smartphone,
-    Sparkles,
-    ShieldCheck,
-  ];
-
   const demoList = [DEMO_SPECS.restaurant, DEMO_SPECS.automation, DEMO_SPECS.video];
 
   return (
     <div>
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden border-b border-slate-800/80 bg-[#060B16] py-16 sm:py-24">
-        {/* Subtle Architectural Grid Background */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.14]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #1E293B 1px, transparent 1px), linear-gradient(to bottom, #1E293B 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
-          }}
-        />
-
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            {/* Left Editorial Pitch */}
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-600/10 px-3.5 py-1.5 font-mono text-xs font-medium text-blue-300">
-                <span className="h-2 w-2 rounded-full bg-blue-400" />
-                {t.hero.eyebrow}
-              </div>
-
-              <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:leading-[1.12]">
-                {t.hero.headline1}{' '}
-                <span className="text-blue-400">{t.hero.headline2}</span>{' '}
-                {t.hero.headline3}
-              </h1>
-
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                {t.hero.subheadline}
-              </p>
-
-              {/* Primary CTAs */}
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <button
-                  type="button"
-                  onClick={() => navigate('home', 'demos')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-950/50 transition hover:bg-blue-500"
-                >
-                  <Play className="h-4 w-4 fill-current" />
-                  {t.hero.ctaPrimary}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => navigate('home', 'quote')}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-6 py-3.5 text-sm font-semibold text-slate-100 transition hover:border-slate-500 hover:bg-slate-800"
-                >
-                  {t.hero.ctaSecondary}
-                  <ArrowUpRight className="h-4 w-4 text-blue-400" />
-                </button>
-              </div>
-
-              {/* Direct R10 & GitHub Identity Bar */}
-              <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-slate-800/90 pt-6">
-                <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0B1222] px-3.5 py-2">
-                  <span className="font-mono text-xs text-slate-400">{t.hero.r10Label}:</span>
-                  <a
-                    href="https://www.r10.net/profil/ruzgar_ceng"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono text-xs font-bold text-blue-400 hover:underline"
-                  >
-                    ruzgar_ceng
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleCopyR10}
-                    className="ml-1 inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[11px] text-slate-300 transition hover:border-blue-500/50 hover:text-white"
-                    title={t.hero.copyR10}
-                  >
-                    {copiedR10 ? (
-                      <>
-                        <Check className="h-3 w-3 text-emerald-400" />
-                        <span className="text-emerald-300">{t.hero.copied}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" />
-                        <span>{t.hero.copyR10}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <a
-                  href="https://github.com/RuzgarTugtek"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0B1222] px-3.5 py-2 font-mono text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:text-white"
-                >
-                  <Github className="h-4 w-4 text-slate-400" />
-                  {t.hero.githubLabel}
-                  <ExternalLink className="h-3 w-3 text-slate-500" />
-                </a>
-              </div>
-            </div>
-
-            {/* Right Studio Architecture Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-slate-800 bg-[#0B1222] p-6 shadow-2xl">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                  <div className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-blue-400">
-                    <Terminal className="h-4 w-4" />
-                    {t.hero.archTitle}
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-700" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-700" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
-                  </div>
-                </div>
-
-                <div className="mt-5 space-y-4">
-                  {t.hero.archPoints.map((pt, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-xl border border-slate-800/90 bg-[#080E1B] p-3.5"
-                    >
-                      <div className="font-mono text-[11px] font-semibold tracking-wider text-blue-400">
-                        0{idx + 1} // {pt.k}
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-300">{pt.v}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-5 flex items-center justify-between border-t border-slate-800 pt-4 font-mono text-[11px] text-slate-400">
-                  <span>Çukurova Üni. · Bilgisayar Müh.</span>
-                  <span className="text-emerald-400">● Aktif Proje Kabulü</span>
-                </div>
-              </div>
+      <section className="studio-hero">
+        <div className="studio-shell studio-hero-layout">
+          <div>
+            <p className="studio-kicker">RUZGAR DEV STUDIO</p>
+            <h1>{lang === 'tr' ? 'İşinizi ileri taşıyan' : 'Software that moves'} <em>{lang === 'tr' ? 'yazılımlar.' : 'you forward.'}</em></h1>
+            <p className="studio-intro">{lang === 'tr'
+              ? 'İşletmeler için web siteleri, e-ticaret ve otomasyon geliştiriyoruz. Üç kişilik teknik ekibimiz projenizi tasarımdan teslim öncesi testlere kadar birlikte üstlenir.'
+              : 'We build websites, online shops and automations for businesses. Our three-person engineering team works together from design through pre-delivery testing.'}</p>
+            <div className="studio-actions">
+              <button onClick={() => navigate('home', 'quote')}>{lang === 'tr' ? 'Proje talebi oluştur' : 'Create a project brief'} <ArrowUpRight size={18} /></button>
+              <a href="https://www.r10.net/profil/ruzgar_ceng" target="_blank" rel="noreferrer">{lang === 'tr' ? 'R10 üzerinden ulaşın' : 'Contact us on R10'} <ArrowUpRight size={16} /></a>
             </div>
           </div>
+          <a className="studio-feature" href="#/demos/restaurant">
+            <img src={'images/restaurant/hero-dining.jpg'} alt={lang === 'tr' ? 'Loş ışıklı restoran salonu' : 'A warmly lit dining room'} fetchPriority="high" />
+            <span>Terra &amp; Ember <ArrowUpRight size={22} /></span>
+          </a>
         </div>
       </section>
-
-      {/* LIVE DEMOS SHOWCASE */}
-      <section id="demos" className="border-b border-slate-800/80 bg-[#080E1B] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <span className="font-mono text-xs font-semibold tracking-widest text-blue-400">
-              {t.demosSection.tag}
-            </span>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-4xl">
-              {t.demosSection.title}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-              {t.demosSection.subtitle}
-            </p>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-3">
-            {demoList.map((demo) => (
-              <article
-                key={demo.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0B1222] p-6 transition hover:border-blue-500/50"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md border border-blue-500/30 bg-blue-600/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-blue-300">
-                      {demo.badge[lang]}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-4 text-xl font-bold text-white">{demo.title[lang]}</h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                    {demo.subtitle[lang]}
-                  </p>
-
-                  <div className="mt-5 rounded-xl border border-slate-800/90 bg-[#070C17] p-3.5">
-                    <div className="font-mono text-[11px] font-semibold text-slate-400">
-                      {t.demoWrapper.problemTitle}
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                      {demo.problem[lang]}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {demo.tech.map((techItem) => (
-                      <span
-                        key={techItem}
-                        className="rounded-md border border-slate-800 bg-slate-900/90 px-2 py-0.5 font-mono text-[11px] text-slate-300"
-                      >
-                        {techItem}
-                      </span>
-                    ))}
-                  </div>
+      <section id="demos" className="studio-work">
+        <div className="studio-shell">
+          <p className="studio-kicker">{lang === 'tr' ? 'İnteraktif portföy demoları' : 'Interactive portfolio demos'}</p>
+          <h2>{lang === 'tr' ? 'İşi çalışırken görün.' : 'See the work in action.'}</h2>
+          <p className="studio-intro">{lang === 'tr' ? 'Kurgusal markalar için hazırlanmış, tarayıcıda deneyebileceğiniz örnekler.' : 'Hands-on browser demos built for fictional brands.'}</p>
+          <div className="studio-projects">
+            {demoList.map((spec, index) => (
+              <a href={spec.hashPath} key={spec.id} className="studio-project">
+                <div className={'studio-project-visual studio-project-' + spec.id} aria-hidden="true">
+                  {index === 0 ? <img loading="lazy" src={'images/restaurant/steak.jpg'} alt="" /> :
+                    index === 1 ? <div className="studio-preview"><span>FLOWPILOT</span><strong>{lang === 'tr' ? 'İşlem özeti' : 'Processing overview'}</strong><div className="studio-bars">{[36, 51, 42, 73, 62, 90, 76].map((value, i) => <i key={i} style={{ height: value + '%' }} />)}</div><small>CSV → CSV</small></div> :
+                    <div className="studio-video-preview"><span>KINETIC<br />FRAME</span><Play size={26} /></div>}
                 </div>
-
-                <div className="mt-6 border-t border-slate-800 pt-4">
-                  <div className="mb-3 flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
-                    <Link2 className="h-3.5 w-3.5 text-blue-400" />
-                    <span>{t.demosSection.directUrlLabel}</span>
-                    <a
-                      href={demo.hashPath}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigate(demo.route);
-                      }}
-                      className="text-blue-400 hover:underline"
-                    >
-                      {demo.hashPath}
-                    </a>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate(demo.route)}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-500"
-                  >
-                    <Play className="h-4 w-4 fill-current" />
-                    {t.demosSection.launchBtn}
-                  </button>
-                </div>
-              </article>
+                <div className="studio-project-title"><h3>{spec.title[lang]}</h3><ArrowUpRight size={21} /></div>
+              </a>
             ))}
+            <a href="#/demos/appointments" className="studio-project">
+              <div className="studio-project-visual appointment-cover"><div className="studio-preview"><span>TAKVİM STUDIO</span><strong>{lang === 'tr' ? 'Randevular' : 'Appointments'}</strong><small>09:30 · 11:00 · 14:00</small></div></div>
+              <div className="studio-project-title"><h3>{lang === 'tr' ? 'Randevu yönetimi prototipi' : 'Appointment management prototype'}</h3><ArrowUpRight size={21} /></div>
+            </a>
           </div>
         </div>
       </section>
 
-      {/* SERVICES SECTION */}
-      <section id="services" className="border-b border-slate-800/80 bg-[#060B16] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <span className="font-mono text-xs font-semibold tracking-widest text-blue-400">
-              {t.services.tag}
-            </span>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-4xl">
-              {t.services.title}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-              {t.services.subtitle}
-            </p>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {t.services.items.map((srv, idx) => {
-              const IconComponent = serviceIcons[idx % serviceIcons.length];
-              return (
-                <div
-                  key={srv.title}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0B1222] p-6 transition hover:border-slate-700"
-                >
-                  <div>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/30 bg-blue-600/10 text-blue-400">
-                      <IconComponent className="h-5 w-5" />
-                    </div>
-                    <h3 className="mt-4 text-lg font-bold text-white">{srv.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-300">{srv.desc}</p>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-800/80 pt-4">
-                    <div className="flex flex-wrap gap-1.5">
-                      {srv.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-400"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedService(srv.title);
-                        navigate('home', 'quote');
-                      }}
-                      className="text-xs font-semibold text-blue-400 hover:text-blue-300"
-                    >
-                      {lang === 'tr' ? 'Seç →' : 'Select →'}
-                    </button>
-                  </div>
-                </div>
-              );
+      <section id="services" className="studio-faq studio-services">
+        <div className="studio-shell">
+          <h2>{lang === 'tr' ? 'Hizmetler ve fiyatlar' : 'Services and pricing'}</h2>
+          <ul>
+            {serviceOffers.map(([tr, en, price]) => {
+              const title = lang === 'tr' ? tr : en;
+              return <li key={tr}><button onClick={() => { setSelectedService(title); navigate('home', 'quote'); }}>
+                <span>{title}</span><strong>{price ? (lang === 'tr' ? price + ' TL’den' : 'From ' + price.replace('.', ',') + ' TRY') : lang === 'tr' ? 'Projeye özel' : 'Custom quote'}</strong><ArrowUpRight size={18} />
+              </button></li>;
             })}
-          </div>
+          </ul>
+          <p>{lang === 'tr' ? 'Alan adı, hosting, lisans ve ücretli API maliyetleri ayrıca değerlendirilir.' : 'Domain, hosting, licence and paid API costs are scoped separately.'}</p>
         </div>
       </section>
 
@@ -533,6 +304,21 @@ Please let me know your availability.`;
       </section>
 
       {/* INTERACTIVE QUOTE BRIEF BUILDER */}
+      <section className="studio-faq">
+        <div className="studio-shell">
+          <h2>{lang === 'tr' ? 'Sık sorulanlar' : 'Frequently asked questions'}</h2>
+          {(lang === 'tr' ? [
+            ['Başlangıç fiyatına neler dahil?', 'İş kapsamı teklif sırasında netleşir. Alan adı, hosting, lisans ve ücretli API giderleri ayrıca değerlendirilir.'],
+            ['Teslimden önce ne yapıyorsunuz?', 'Ekip içinde kod incelemesi yapıyor, üzerinde anlaşılan temel akışları teslimden önce test ediyoruz.'],
+            ['Demolar gerçek müşteri projeleri mi?', 'Bu sayfadaki örnekler kurgusal demolar. Talepleri R10 üzerinden görüşüyoruz.']
+          ] : [
+            ['What does the starting price include?', 'We agree on scope in the quote. Domains, hosting, licences and paid APIs are priced separately.'],
+            ['What happens before handoff?', 'Our team reviews the code and tests the agreed core workflows before delivery.'],
+            ['Are these client projects?', 'The examples on this page are fictional portfolio demos. We discuss project requests on R10.']
+          ]).map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+        </div>
+      </section>
+
       <section id="quote" className="bg-[#060B16] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
@@ -557,11 +343,7 @@ Please let me know your availability.`;
                   onChange={(e) => setSelectedService(e.target.value)}
                   className="mt-2 w-full rounded-xl border border-slate-700 bg-[#070C17] px-4 py-3 text-sm text-white focus:border-blue-500 focus:outline-none"
                 >
-                  {t.services.items.map((item) => (
-                    <option key={item.title} value={item.title}>
-                      {item.title}
-                    </option>
-                  ))}
+                  {serviceOffers.map(([tr, en]) => { const title = lang === 'tr' ? tr : en; return <option key={tr} value={title}>{title}</option>; })}
                   {demoList.map((demo) => (
                     <option key={demo.id} value={demo.title[lang]}>
                       {demo.title[lang]}
