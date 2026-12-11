@@ -1,0 +1,29 @@
+.atelier{background:#f3eee5;color:#27261f;font-family:'DM Sans',system-ui,sans-serif}
+.atelier-nav{max-width:76rem;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:1rem}
+.atelier-nav strong{font:clamp(1.2rem,3vw,2rem) Georgia,serif;letter-spacing:.12em}
+.atelier-demo{text-align:center;background:#d8cec0;padding:.55rem 1rem;font-size:.8rem}
+.atelier-hero{display:grid;grid-template-columns:1fr 1fr;background:#e8dece}
+.atelier-hero>div{padding:clamp(2rem,7vw,8rem);align-self:center}
+.atelier h1,.atelier h2{font-family:'Instrument Serif',Georgia,serif;line-height:1;font-weight:400}
+.atelier h1{font-size:clamp(3rem,7vw,7rem);margin:1rem 0}
+.atelier h2{font-size:clamp(2rem,5vw,4rem);margin-bottom:1rem}
+.atelier-hero img{width:100%;height:100%;min-height:24rem;max-height:42rem;object-fit:cover}
+.atelier-hero button,.atelier-actions button,.atelier-bag>button{background:#30342a;color:#fff8ee;padding:.75rem 1rem}
+.atelier button:disabled{opacity:.45}
+.atelier-collection,.atelier-bag{width:min(100% - 2rem,74rem);margin:auto;padding:3rem 0}
+.atelier-bag{border-bottom:1px solid #b9afa2}
+.atelier-bag>div{display:flex;justify-content:space-between;border-bottom:1px solid #d1c6ba;padding:.5rem 0}
+.atelier-filters,.atelier-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+.atelier input,.atelier select{background:#fffaf1;border:1px solid #9a9081;padding:.55rem;max-width:100%;color:#27261f}
+.atelier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.atelier-photo{width:100%;display:block;aspect-ratio:3/4;background:#dbd0c0}
+.atelier-photo img{width:100%;height:100%;object-fit:cover}
+.atelier-product{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.75rem 0}
+.atelier-product button{min-height:36px;text-align:left}
+.atelier-product span{white-space:nowrap}
+@media(max-width:700px){.atelier-hero{grid-template-columns:1fr}
+.atelier-hero img{height:20rem;min-height:0}
+.atelier-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.atelier-product{flex-wrap:wrap}
+.atelier-actions button{padding:.55rem}
+}

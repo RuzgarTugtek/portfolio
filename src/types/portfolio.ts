@@ -1,5 +1,5 @@
 export type Lang = 'tr' | 'en';
-export type RouteView = 'home' | 'demo-restaurant' | 'demo-automation' | 'demo-video' | 'demo-appointments';
+export type RouteView = 'home' | 'demo-restaurant' | 'demo-automation' | 'demo-video' | 'demo-appointments' | 'demo-shop';
 
 export interface BilingualText {
   tr: string;

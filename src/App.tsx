@@ -7,6 +7,7 @@ import { PortfolioHome } from './components/PortfolioHome';
 import { DemoWrapper } from './components/DemoWrapper';
 import { RestaurantDemo } from './demos/RestaurantDemo';
 import { AutomationDemo } from './demos/AutomationDemo';
+import { ShopDemo } from './demos/ShopDemo';
 import { AppointmentDemo } from './demos/AppointmentDemo';
 import { VideoStudioDemo } from './demos/VideoStudioDemo';
 
@@ -18,6 +19,7 @@ function parseRouteFromLocation(): RouteView {
   if (hash.includes('/demos/restaurant') || search === 'restaurant') return 'demo-restaurant';
   if (hash.includes('/demos/automation') || search === 'automation') return 'demo-automation';
   if (hash.includes('/demos/video') || search === 'video') return 'demo-video';
+  if (hash === '#/demos/shop' || search === 'shop') return 'demo-shop';
   if (hash === '#/demos/appointments' || search === 'appointments') return 'demo-appointments';
   return 'home';
 }
@@ -61,7 +63,7 @@ export function App() {
           ? '#/demos/restaurant'
           : route === 'demo-automation'
           ? '#/demos/automation'
-          : route === 'demo-appointments' ? '#/demos/appointments' : '#/demos/video';
+          : route === 'demo-appointments' ? '#/demos/appointments' : route === 'demo-shop' ? '#/demos/shop' : '#/demos/video';
       window.location.hash = targetHash;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -107,6 +109,7 @@ export function App() {
           </DemoWrapper>
         )}
 
+        {currentRoute === 'demo-shop' && <ShopDemo lang={lang} />}
         {currentRoute === 'demo-appointments' && <AppointmentDemo lang={lang} />}
         {currentRoute === 'demo-video' && (
           <DemoWrapper
