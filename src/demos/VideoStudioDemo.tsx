@@ -17,16 +17,19 @@ import {
 } from 'lucide-react';
 import { Lang, VideoProject, VideoScene } from '../types/portfolio';
 import { INITIAL_VIDEO_PROJECTS } from '../data/demosData';
+import { VIDEO_PRESETS } from './videoPresets';
+import { paintVideoFrame } from './videoFrame';
 
 interface VideoStudioDemoProps {
   lang: Lang;
 }
 
+const STARTER_PROJECTS = [...VIDEO_PRESETS, ...INITIAL_VIDEO_PROJECTS];
 const VIDEO_STORAGE_KEY = 'ruzgar_demo_video_projects_v1';
 
 export const VideoStudioDemo: React.FC<VideoStudioDemoProps> = ({ lang }) => {
-  const [projects, setProjects] = useState<VideoProject[]>(INITIAL_VIDEO_PROJECTS);
-  const [activeProjectId, setActiveProjectId] = useState<string>(INITIAL_VIDEO_PROJECTS[0].id);
+  const [projects, setProjects] = useState<VideoProject[]>(STARTER_PROJECTS);
+  const [activeProjectId, setActiveProjectId] = useState<string>(STARTER_PROJECTS[0].id);
   const [selectedSceneIdx, setSelectedSceneIdx] = useState<number>(0);
 
   // Playback & Export state
@@ -36,6 +39,7 @@ export const VideoStudioDemo: React.FC<VideoStudioDemoProps> = ({ lang }) => {
   const [statusMessage, setStatusMessage] = useState<string>('');
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [imageVersion, setImageVersion] = useState(0);
   const imageCacheRef = useRef<Record<string, HTMLImageElement>>({});
 
   useEffect(() => {
@@ -44,7 +48,7 @@ export const VideoStudioDemo: React.FC<VideoStudioDemoProps> = ({ lang }) => {
       if (saved) {
         const parsed: VideoProject[] = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setProjects(parsed);
+          setProjects([...parsed, ...STARTER_PROJECTS.filter(p => !parsed.some(saved => saved.id === p.id))]);
           setActiveProjectId(parsed[0].id);
         }
       }
@@ -73,15 +77,15 @@ export const VideoStudioDemo: React.FC<VideoStudioDemoProps> = ({ lang }) => {
     }));
   };
 
-  // Preload uploaded scene images
   useEffect(() => {
-    activeProject.scenes.forEach((sc) => {
-      if (sc.imageDataUrl && !imageCacheRef.current[sc.id]) {
-        const img = new Image();
-        img.src = sc.imageDataUrl;
-        imageCacheRef.current[sc.id] = img;
-      }
-    });
+    for (const scene of activeProject.scenes) {
+      const source = scene.imageDataUrl;
+      if (!source || imageCacheRef.current[source]) continue;
+      const image = new Image();
+      image.onload = () => setImageVersion(version => version + 1);
+      imageCacheRef.current[source] = image;
+      image.src = source;
+    }
   }, [activeProject]);
 
   // Canvas Dimensions by Aspect Ratio
@@ -101,116 +105,19 @@ export const VideoStudioDemo: React.FC<VideoStudioDemoProps> = ({ lang }) => {
 
       const { width, height } = canvas;
 
-      // Determine active scene at tSec
+      let sceneIndex = 0;
       let elapsed = 0;
-      let targetScene = activeProject.scenes[0];
-      let localProgress = 0;
-
-      for (const sc of activeProject.scenes) {
-        if (tSec >= elapsed && tSec <= elapsed + sc.durationSec) {
-          targetScene = sc;
-          localProgress = Math.min(1, Math.max(0, (tSec - elapsed) / sc.durationSec));
-          break;
-        }
-        elapsed += sc.durationSec;
+      const boundedTime = Math.max(0, Math.min(tSec, totalDuration));
+      for (const scene of activeProject.scenes) {
+        if (boundedTime < elapsed + scene.durationSec || sceneIndex === activeProject.scenes.length - 1) break;
+        elapsed += scene.durationSec;
+        sceneIndex += 1;
       }
-
-      if (!targetScene) return;
-
-      // Background
-      ctx.fillStyle = targetScene.bgColor;
-      ctx.fillRect(0, 0, width, height);
-
-      // Optional uploaded background image
-      const cachedImg = targetScene.imageDataUrl ? imageCacheRef.current[targetScene.id] : undefined;
-      if (cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0) {
-        ctx.save();
-        ctx.globalAlpha = 0.38;
-        ctx.drawImage(cachedImg, 0, 0, width, height);
-        ctx.restore();
-      }
-
-      // Subtle architectural grid lines
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-      ctx.lineWidth = 1;
-      const step = 48;
-      for (let gx = 0; gx < width; gx += step) {
-        ctx.beginPath();
-        ctx.moveTo(gx, 0);
-        ctx.lineTo(gx, height);
-        ctx.stroke();
-      }
-
-      // Animation transform
-      let scale = 1;
-      let offsetY = 0;
-      let offsetX = 0;
-
-      if (targetScene.animation === 'zoom-in') {
-        scale = 0.94 + localProgress * 0.08;
-      } else if (targetScene.animation === 'slide-up') {
-        offsetY = (1 - Math.min(1, localProgress * 2.2)) * 36;
-      } else if (targetScene.animation === 'pulse') {
-        scale = 1 + Math.sin(localProgress * Math.PI * 2) * 0.03;
-      } else if (targetScene.animation === 'pan-left') {
-        offsetX = (0.5 - localProgress) * 32;
-      }
-
-      ctx.save();
-      ctx.translate(width / 2 + offsetX, height / 2 + offsetY);
-      ctx.scale(scale, scale);
-
-      // Top Accent Pill
-      const badgeText = targetScene.metricBadge || 'RUZGAR DEV STUDIO';
-      ctx.font = '700 18px "JetBrains Mono", monospace';
-      const badgeW = Math.min(width - 80, ctx.measureText(badgeText).width + 36);
-      ctx.fillStyle = targetScene.accentColor;
-      ctx.beginPath();
-      ctx.roundRect(-badgeW / 2, -135, badgeW, 38, 19);
-      ctx.fill();
-
-      ctx.fillStyle = '#060B16';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(badgeText, 0, -116, width - 100);
-
-      // Main Headline (Word-wrapped)
-      ctx.fillStyle = '#FFFFFF';
-      const titleFontSize = activeProject.ratio === '9:16' ? 38 : 44;
-      ctx.font = `800 ${titleFontSize}px Inter, system-ui, sans-serif`;
-      const words = targetScene.title.split(' ');
-      const lines: string[] = [];
-      let line = '';
-      const maxTextW = width - 96;
-
-      for (const word of words) {
-        const test = line ? `${line} ${word}` : word;
-        if (ctx.measureText(test).width > maxTextW && line) {
-          lines.push(line);
-          line = word;
-        } else {
-          line = test;
-        }
-      }
-      if (line) lines.push(line);
-
-      lines.slice(0, 3).forEach((ln, idx) => {
-        ctx.fillText(ln, 0, -25 + idx * (titleFontSize + 10), maxTextW);
-      });
-
-      // Subtitle / Caption Bar
-      ctx.fillStyle = 'rgba(226, 232, 240, 0.92)';
-      ctx.font = '500 22px Inter, system-ui, sans-serif';
-      ctx.fillText(targetScene.subtitle, 0, 125, maxTextW);
-
-      ctx.restore();
-
-      // Timeline Progress Bar at Bottom
-      const progressRatio = totalDuration > 0 ? Math.min(1, tSec / totalDuration) : 0;
-      ctx.fillStyle = 'rgba(255,255,255,0.16)';
-      ctx.fillRect(0, height - 10, width, 10);
-      ctx.fillStyle = targetScene.accentColor;
-      ctx.fillRect(0, height - 10, width * progressRatio, 10);
+      const scene = activeProject.scenes[sceneIndex];
+      if (!scene) return;
+      const progress = Math.min(1, (boundedTime - elapsed) / Math.max(0.001, scene.durationSec));
+      const image = scene.imageDataUrl ? imageCacheRef.current[scene.imageDataUrl] : undefined;
+      paintVideoFrame(ctx, scene, width, height, progress, sceneIndex, activeProject.id, image);
     },
     [activeProject, totalDuration]
   );
@@ -218,7 +125,7 @@ export const VideoStudioDemo: React.FC<VideoStudioDemoProps> = ({ lang }) => {
   // Redraw when editing or scrubbing
   useEffect(() => {
     drawFrameAtTime(currentTime);
-  }, [drawFrameAtTime, currentTime]);
+  }, [drawFrameAtTime, currentTime, imageVersion]);
 
   // Playback Loop
   useEffect(() => {
@@ -282,6 +189,11 @@ export const VideoStudioDemo: React.FC<VideoStudioDemoProps> = ({ lang }) => {
         : `Rendering WebM video (${totalDuration.toFixed(1)}s)... Please wait.`
     );
 
+    await Promise.allSettled(activeProject.scenes.flatMap(scene => {
+      const image = scene.imageDataUrl ? imageCacheRef.current[scene.imageDataUrl] : undefined;
+      return image ? [image.decode()] : [];
+    }));
+    drawFrameAtTime(0);
     const stream = canvas.captureStream(30);
     const recorder = new MediaRecorder(stream, { mimeType: supportedMime });
     const chunks: BlobPart[] = [];
@@ -297,7 +209,8 @@ export const VideoStudioDemo: React.FC<VideoStudioDemoProps> = ({ lang }) => {
       a.href = url;
       a.download = `${activeProject.id}-${activeProject.ratio.replace(':', 'x')}.webm`;
       a.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      stream.getTracks().forEach(track => track.stop());
       setIsRecording(false);
       setStatusMessage(
         lang === 'tr'
@@ -380,7 +293,7 @@ export const VideoStudioDemo: React.FC<VideoStudioDemoProps> = ({ lang }) => {
       const dataUrl = String(reader.result || '');
       const img = new Image();
       img.onload = () => {
-        imageCacheRef.current[currentScene.id] = img;
+        imageCacheRef.current[dataUrl] = img;
         updateScene({ imageDataUrl: dataUrl });
       };
       img.src = dataUrl;
@@ -400,8 +313,8 @@ export const VideoStudioDemo: React.FC<VideoStudioDemoProps> = ({ lang }) => {
             <div className="font-mono text-sm font-bold text-white">KINETIC FRAME STUDIO</div>
             <div className="text-xs text-slate-400">
               {lang === 'tr'
-                ? 'HTML5 Canvas & MediaRecorder Tabanlı Programatik Video Motoru'
-                : 'HTML5 Canvas & MediaRecorder Programmatic Video Engine'}
+                ? 'Örnekleri oynatın, sahneleri düzenleyin, videoyu indirin.'
+                : 'Play a sample, edit its scenes and download the video.'}
             </div>
           </div>
         </div>
@@ -416,7 +329,8 @@ export const VideoStudioDemo: React.FC<VideoStudioDemoProps> = ({ lang }) => {
               setCurrentTime(0);
               setIsPlaying(false);
             }}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            aria-label={lang === 'tr' ? 'Video projesi' : 'Video project'}
+            className="max-w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -455,6 +369,38 @@ export const VideoStudioDemo: React.FC<VideoStudioDemoProps> = ({ lang }) => {
             {lang === 'tr' ? 'Yeni Proje' : 'New Project'}
           </button>
         </div>
+      </div>
+
+      <div className="grid gap-3 border-b border-slate-800 bg-[#0A101B] px-4 py-4 sm:grid-cols-3 sm:px-6">
+        {VIDEO_PRESETS.map((preset, index) => {
+          const sampleLabels = lang === 'tr' ? ['Ürün reklamı', 'YouTube Shorts', 'Kurumsal tanıtım'] : ['Product ad', 'YouTube Shorts', 'Brand film'];
+          const still = preset.scenes[0].imageDataUrl;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              aria-pressed={activeProject.id === preset.id}
+              disabled={isRecording}
+              onClick={() => {
+                setActiveProjectId(preset.id);
+                setSelectedSceneIdx(0);
+                setCurrentTime(0);
+                setIsPlaying(true);
+              }}
+              className="group relative isolate flex min-h-24 items-end rounded-xl border border-slate-700 bg-[#143430] p-3 text-left hover:border-slate-300 aria-pressed:border-amber-300 disabled:opacity-60"
+            >
+              {still && <img src={still} alt="" className="absolute inset-0 -z-20 h-full w-full rounded-xl object-cover" />}
+              <span className="absolute inset-0 -z-10 rounded-xl bg-gradient-to-t from-slate-950/95 to-slate-950/15" />
+              <span className="flex w-full items-center justify-between gap-2">
+                <span>
+                  <span className="block text-xs font-medium text-slate-200">{preset.ratio}</span>
+                  <span className="block font-semibold text-white">{sampleLabels[index]}</span>
+                </span>
+                <Play aria-hidden="true" className="h-4 w-4 shrink-0 text-white group-hover:text-amber-200" />
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Format, Save, JSON & WebM Export Toolbar */}
